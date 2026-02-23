@@ -1,0 +1,408 @@
+        <!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda de Contatos</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 20px;
+        }
+        .container {
+            background: white;
+            max-width: 1000px;
+            width: 100%;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            margin: 0 0 5px;
+            color: #1e2b37;
+            font-size: 28px;
+        }
+        .subtitle {
+            margin-top: 0;
+            color: #2c3e50;
+            font-size: 14px;
+            border-left: 4px solid #3498db;
+            padding-left: 10px;
+            background: #ecf0f1;
+            padding: 10px;
+            border-radius: 6px;
+        }
+        .filter-area {
+            margin: 25px 0 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .filter-area label {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .filter-area input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #bdc3c7;
+            border-radius: 20px;
+            outline: none;
+            font-size: 15px;
+        }
+        .filter-area input:focus {
+            border-color: #3498db;
+        }
+        .form-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0 15px;
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 12px;
+        }
+        .form-area input {
+            flex: 1 1 180px;
+            padding: 12px 15px;
+            border: 1px solid #ccc;
+            border-radius: 30px;
+            font-size: 14px;
+            outline: none;
+        }
+        .form-area input:focus {
+            border-color: #2980b9;
+        }
+        .form-area button {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .form-area button:hover {
+            background: #27ae60;
+        }
+        .total-contatos {
+            text-align: right;
+            font-size: 16px;
+            margin: 5px 0 15px;
+            font-weight: bold;
+            color: #1e2b37;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        th {
+            background: #3498db;
+            color: white;
+            font-weight: 600;
+            padding: 14px 10px;
+            text-align: left;
+        }
+        td {
+            padding: 14px 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        tr:hover {
+            background: #f2f7fd;
+        }
+        .actions {
+            display: flex;
+            gap: 12px;
+        }
+        .actions button {
+            border: none;
+            background: none;
+            color: #2980b9;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+            font-size: 14px;
+            padding: 0;
+        }
+        .actions button:hover {
+            color: #1a5276;
+        }
+        .actions .delete {
+            color: #e74c3c;
+        }
+        .actions .delete:hover {
+            color: #b03a2e;
+        }
+        .empty-message {
+            text-align: center;
+            color: #7f8c8d;
+            padding: 30px;
+            font-style: italic;
+        }
+        footer {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #7f8c8d;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📇 Agenda de Contatos</h1>
+    <div class="subtitle">
+        ⚡ Armazenamento local (LocalStorage) – Filtrar, adicionar, alterar e excluir contatos.
+    </div>
+
+    <!-- Campo filtrar -->
+    <div class="filter-area">
+        <label for="filterInput">🔍 Filtrar contatos:</label>
+        <input type="text" id="filterInput" placeholder="Digite parte do nome..." autocomplete="off">
+    </div>
+
+    <!-- Formulário de cadastro -->
+    <div class="form-area">
+        <input type="text" id="nomeInput" placeholder="Nome completo">
+        <input type="email" id="emailInput" placeholder="E-mail">
+        <input type="tel" id="telefoneInput" placeholder="Telefone (ex: 19 5555-9999)">
+        <button id="salvarBtn">➕ Cadastrar</button>
+    </div>
+
+    <!-- Total de contatos -->
+    <div class="total-contatos" id="totalContatos">Total de contatos: 0</div>
+
+    <!-- Tabela de contatos -->
+    <table id="tabelaContatos">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>E-mail</th>
+                <th>Telefone</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody id="corpoTabela">
+            <!-- será preenchido via js -->
+        </tbody>
+    </table>
+    <footer>Clique em "Alterar" para editar um contato. "Excluir" remove permanentemente.</footer>
+</div>
+
+<script>
+    (function() {
+        // ========== CHAVE DO LOCALSTORAGE ==========
+        const STORAGE_KEY = 'agendaContatos';
+
+        // ========== DADOS INICIAIS (CASO NÃO EXISTA NADA) ==========
+        const contatosIniciais = [
+            { id: '1', nome: 'Fernanda', email: 'fernanda@yahoo.com', telefone: '19 5555-9999' },
+            { id: '2', nome: 'Allan Silva', email: 'allan_silva@google.com', telefone: '21 9656-6089' },
+            { id: '3', nome: 'Amanda Pereira', email: 'amanda_pereira@gmail.com', telefone: '11 98909-5555' },
+            { id: '4', nome: 'Amanda Ferraz', email: 'amanda_ferraz@yahoo.com', telefone: '12 5599-0099' }
+        ];
+
+        // ========== VARIÁVEIS GLOBAIS ==========
+        let contatos = [];               // array de objetos { id, nome, email, telefone }
+        let editandoId = null;           // se não null, estamos alterando o contato com esse id
+
+        // Elementos DOM
+        const filterInput = document.getElementById('filterInput');
+        const nomeInput = document.getElementById('nomeInput');
+        const emailInput = document.getElementById('emailInput');
+        const telefoneInput = document.getElementById('telefoneInput');
+        const salvarBtn = document.getElementById('salvarBtn');
+        const totalSpan = document.getElementById('totalContatos');
+        const corpoTabela = document.getElementById('corpoTabela');
+
+        // ========== CARREGAR / INICIALIZAR LOCALSTORAGE ==========
+        function carregarContatos() {
+            const dados = localStorage.getItem(STORAGE_KEY);
+            if (dados) {
+                try {
+                    contatos = JSON.parse(dados);
+                } catch (e) {
+                    contatos = [];
+                }
+            } else {
+                // Primeiro acesso: usar contatos iniciais e salvar
+                contatos = [...contatosIniciais];
+                salvarContatos();
+            }
+        }
+
+        function salvarContatos() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(contatos));
+        }
+
+        // ========== GERAR ID SIMPLES ==========
+        function gerarId() {
+            return Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+        }
+
+        // ========== RENDERIZAR TABELA (COM FILTRO) ==========
+        function renderizarTabela() {
+            const filtro = filterInput.value.trim().toLowerCase();
+            let contatosFiltrados = contatos;
+
+            if (filtro !== '') {
+                contatosFiltrados = contatos.filter(c => c.nome.toLowerCase().includes(filtro));
+            }
+
+            // Atualiza total de contatos (mostra total original, mas o exibido pode ser filtrado)
+            totalSpan.innerText = `Total de contatos: ${contatos.length}`;
+
+            if (contatosFiltrados.length === 0) {
+                corpoTabela.innerHTML = `<tr><td colspan="4" class="empty-message">Nenhum contato encontrado.</td></tr>`;
+                return;
+            }
+
+            let html = '';
+            contatosFiltrados.forEach(contato => {
+                html += `
+                    <tr>
+                        <td>${escapeHtml(contato.nome)}</td>
+                        <td>${escapeHtml(contato.email)}</td>
+                        <td>${escapeHtml(contato.telefone)}</td>
+                        <td class="actions">
+                            <button class="edit" data-id="${contato.id}">Alterar</button>
+                            <button class="delete" data-id="${contato.id}">Excluir</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            corpoTabela.innerHTML = html;
+
+            // Adicionar eventos aos botões de alterar/excluir
+            document.querySelectorAll('.edit').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.target.getAttribute('data-id');
+                    editarContato(id);
+                });
+            });
+
+            document.querySelectorAll('.delete').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.target.getAttribute('data-id');
+                    excluirContato(id);
+                });
+            });
+        }
+
+        // Pequeno helper para evitar XSS (embora não seja essencial)
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ========== AÇÕES: CADASTRAR/ATUALIZAR ==========
+        function salvarOuAtualizarContato() {
+            const nome = nomeInput.value.trim();
+            const email = emailInput.value.trim();
+            const telefone = telefoneInput.value.trim();
+
+            if (!nome || !email || !telefone) {
+                alert('Preencha todos os campos (nome, e-mail e telefone).');
+                return;
+            }
+
+            if (editandoId) {
+                // Alterar contato existente
+                const index = contatos.findIndex(c => c.id === editandoId);
+                if (index !== -1) {
+                    contatos[index] = { ...contatos[index], nome, email, telefone };
+                }
+                editandoId = null;
+                salvarBtn.innerText = '➕ Cadastrar';
+            } else {
+                // Novo contato
+                const novoContato = {
+                    id: gerarId(),
+                    nome,
+                    email,
+                    telefone
+                };
+                contatos.push(novoContato);
+            }
+
+            salvarContatos();
+            limparFormulario();
+            renderizarTabela();
+        }
+
+        function editarContato(id) {
+            const contato = contatos.find(c => c.id === id);
+            if (!contato) return;
+
+            // Preenche os inputs
+            nomeInput.value = contato.nome;
+            emailInput.value = contato.email;
+            telefoneInput.value = contato.telefone;
+
+            editandoId = contato.id;
+            salvarBtn.innerText = '✏️ Atualizar';
+            // Foco no nome
+            nomeInput.focus();
+        }
+
+        function excluirContato(id) {
+            if (confirm('Deseja realmente excluir este contato?')) {
+                contatos = contatos.filter(c => c.id !== id);
+                salvarContatos();
+
+                // Se estava editando esse contato, limpa formulário
+                if (editandoId === id) {
+                    limparFormulario();
+                }
+                renderizarTabela();
+            }
+        }
+
+        function limparFormulario() {
+            nomeInput.value = '';
+            emailInput.value = '';
+            telefoneInput.value = '';
+            editandoId = null;
+            salvarBtn.innerText = '➕ Cadastrar';
+        }
+
+        // ========== EVENTOS ==========
+        filterInput.addEventListener('input', renderizarTabela);
+        salvarBtn.addEventListener('click', salvarOuAtualizarContato);
+
+        // Permitir salvar com Enter (opcional: ao pressionar Enter em qualquer campo)
+        [nomeInput, emailInput, telefoneInput].forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    salvarOuAtualizarContato();
+                }
+            });
+        });
+
+        // ========== INICIALIZAÇÃO ==========
+        carregarContatos();
+        renderizarTabela();
+    })();
+</script>
+</body>
+</html>
